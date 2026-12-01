@@ -15,6 +15,12 @@ for i in range(32):
    if 0<=r2<8 and 0<=f2<8:
     J[i][d]=r2*4+(f2-(r2&1))//2;M[i][J[i][d]]=S[i][d]
 PM=[0,4,9,15,22,30,40,55]
+VL=[0]*160
+for _p in (-2,-1,1,2):
+ for _i in range(32):
+  if _p*_p==1:_v=100+(PM[R[_i]] if _p>0 else PM[7-R[_i]])
+  else:_v=200+7-abs(2*R[_i]-7)-abs(2*F[_i]-7)
+  VL[(_p+2)*32+_i]=_v if _p>0 else -_v
 TT={}
 KL={}
 ND=[0]
@@ -23,11 +29,7 @@ class BO(Exception):pass
 def ev(b):
  s=0;n=0
  for i,p in enumerate(b):
-  if p:
-   n+=1;m=1 if p>0 else -1
-   if p*p==1:v=100+(PM[R[i]] if p>0 else PM[7-R[i]])
-   else:v=200+7-abs(2*R[i]-7)-abs(2*F[i]-7)
-   s+=m*v
+  if p:n+=1;s+=VL[(p+2)*32+i]
  if n<=10:s+=s//6
  return s
 def jumps(b,i,s,pa,out,ds):
@@ -65,17 +67,17 @@ def un(b,m,w):
  for k,v in c:b[k]=v
  b[m[0]]=o
 def ord(ms,b,s,pl):
- tm=TT.get((tuple(b),s));kl=KL.get(pl,[])
- def k(m):
-  v=len(m)*100
-  for a,z in zip(m,m[1:]):
-   o=M[a][z]
-   if b[o]:v+=300 if b[o]*b[o]==4 else 100
-  if m==tm:v+=10000
-  if m in kl:v+=50
-  return v
- return sorted(ms,key=k,reverse=True)
+ tm=TT.get((tuple(b),s));o=[]
+ if tm in ms:ms.remove(tm);o.append(tm)
+ kl=KL.get(pl,[]);cp=[];qu=[]
+ for m in ms:
+  if abs(R[m[0]]-R[m[-1]])>1:cp.append(m)
+  elif m in kl:qu.insert(0,m)
+  else:qu.append(m)
+ return o+cp+qu
 def qs(b,s,a,be,pl):
+ ND[0]+=1
+ if ND[0]>BG[0]:raise BO
  ms=gen(b,s)
  cp=[m for m in ms if abs(R[m[0]]-R[m[-1]])>1]
  if not cp:return ev(b)*s
@@ -108,7 +110,7 @@ def rt(b,s,d):
  return bm
 def th(b,s):
  n=sum(1 for p in b if p)
- BG[0]=45000 if n<=10 else 25000
+ BG[0]=45000 if n<=8 else 25000
  ms=gen(b,s)
  if len(ms)==1:return ms[0]
  ND[0]=0;bm=ms[0];d=1
